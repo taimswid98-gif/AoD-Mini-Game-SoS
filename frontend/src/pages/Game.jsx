@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, Suspense } from "react";
 import { useNavigate } from "react-router-dom";
 import { Canvas } from "@react-three/fiber";
 import { Stadium } from "../components/game/Stadium";
@@ -6,6 +6,7 @@ import { Goal, GOAL } from "../components/game/Goal";
 import { Ball } from "../components/game/Ball";
 import { Keeper } from "../components/game/Keeper";
 import { Kicker } from "../components/game/Kicker";
+import { MixamoKicker } from "../components/game/MixamoKicker";
 import { CameraRig } from "../components/game/CameraRig";
 import { GoalTarget } from "../components/game/GoalTarget";
 import { AimHint } from "../components/game/AimHint";
@@ -239,7 +240,14 @@ export default function Game() {
           shooting={shooting}
           jerseyColor={team?.jersey || "#009C3B"}
           shortsColor="#0a0a0a"
+          visible={false}
         />
+        <Suspense fallback={null}>
+          <MixamoKicker
+            shooting={shooting}
+            jerseyColor={team?.jersey || "#009C3B"}
+          />
+        </Suspense>
         <Ball shooting={shooting} target={shotTarget} onArrive={onBallArrive} power={shotPower} />
       </Canvas>
 

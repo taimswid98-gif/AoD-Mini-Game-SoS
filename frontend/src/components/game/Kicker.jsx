@@ -7,7 +7,7 @@ import { useFrame } from "@react-three/fiber";
 //  0.30 - 0.45s : kick — leg swings forward, body leans in
 //  0.45 - 1.00s : follow-through, hold pose
 // Returns to idle when `shooting` returns false.
-export function Kicker({ shooting, jerseyColor = "#009C3B", shortsColor = "#FFD700", skinColor = "#C68863" }) {
+export function Kicker({ shooting, jerseyColor = "#009C3B", shortsColor = "#FFD700", skinColor = "#C68863", visible = true }) {
   const group = useRef();
   const torso = useRef();
   const leftArm = useRef();
@@ -80,7 +80,7 @@ export function Kicker({ shooting, jerseyColor = "#009C3B", shortsColor = "#FFD7
   });
 
   return (
-    <group ref={group} position={[2.4, 1.05, 2.4]} rotation={[0, -Math.PI, 0]} scale={0.78}>
+    <group ref={group} position={[2.4, 1.05, 2.4]} rotation={[0, -Math.PI, 0]} scale={0.78} visible={visible}>
       <group ref={torso}>
         {/* Jersey */}
         <mesh castShadow position={[0, 0.15, 0]}>
