@@ -6,8 +6,10 @@ import { Goal, GOAL } from "../components/game/Goal";
 import { Ball } from "../components/game/Ball";
 import { Keeper } from "../components/game/Keeper";
 import { Kicker } from "../components/game/Kicker";
+import { CameraRig } from "../components/game/CameraRig";
+import { GoalTarget } from "../components/game/GoalTarget";
+import { AimHint } from "../components/game/AimHint";
 import { HUD } from "../components/game/HUD";
-import { AimTarget } from "../components/game/AimTarget";
 import { PowerMeter } from "../components/game/PowerMeter";
 import { ResultOverlay } from "../components/game/ResultOverlay";
 import { useGameStore, TOTAL_SHOTS } from "../lib/gameStore";
@@ -185,7 +187,7 @@ export default function Game() {
     <div className="relative w-screen h-screen overflow-hidden bg-black" data-testid="game-screen">
       <Canvas
         shadows
-        camera={{ position: [-1.6, 2.7, 5.6], fov: 55 }}
+        camera={{ fov: 50 }}
         gl={{ antialias: true }}
         dpr={[1, 1.8]}
       >
@@ -226,6 +228,8 @@ export default function Game() {
 
         <Stadium />
         <Goal />
+        <CameraRig phase={phase} />
+        <GoalTarget active={phase === "aiming"} onAim={handleAimClick} />
         <Keeper
           keeperDir={keeperDir}
           diving={diving}
@@ -241,7 +245,7 @@ export default function Game() {
 
       {/* Overlays */}
       <HUD />
-      {phase === "aiming" && <AimTarget onAim={handleAimClick} />}
+      {phase === "aiming" && <AimHint />}
       {phase === "powering" && <PowerMeter onLock={lockPower} />}
       {phase === "result" && lastOutcome && <ResultOverlay outcome={lastOutcome.outcome} />}
       {flash && <div className="absolute inset-0 pointer-events-none flash-white z-40" />}
