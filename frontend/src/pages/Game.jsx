@@ -48,6 +48,7 @@ export default function Game() {
   const [keeperDir, setKeeperDir] = useState(null);
   const [diving, setDiving] = useState(false);
   const [shooting, setShooting] = useState(false);
+  const [ballFlying, setBallFlying] = useState(false);
   const [shotTarget, setShotTarget] = useState(null);
   const [shotPower, setShotPower] = useState(0.5);
   const [flash, setFlash] = useState(false);
@@ -135,10 +136,14 @@ export default function Game() {
       guess = choices[Math.floor(Math.random() * choices.length)];
     }
     setKeeperDir(guess);
-    setDiving(true);
-    setShooting(true);
+    setShooting(true); // start kick animation immediately
     setPhase("shooting");
     playKick();
+    // Delay ball release + keeper dive so the kicker visibly winds up first
+    setTimeout(() => {
+      setDiving(true);
+      setBallFlying(true);
+    }, 550);
   };
 
   const onBallArrive = () => {
@@ -173,6 +178,7 @@ export default function Game() {
 
     recordResult(outcome, { keeperDir, aim: lockedAim, power: shotPower });
     setShooting(false);
+    setBallFlying(false);
 
     setTimeout(() => {
       setDiving(false);
@@ -246,9 +252,10 @@ export default function Game() {
           <MixamoKicker
             shooting={shooting}
             jerseyColor={team?.jersey || "#009C3B"}
+            timeScale={1.0}
           />
         </Suspense>
-        <Ball shooting={shooting} target={shotTarget} onArrive={onBallArrive} power={shotPower} />
+        <Ball shooting={ballFlying} target={shotTarget} onArrive={onBallArrive} power={shotPower} />
       </Canvas>
 
       {/* Overlays */}
