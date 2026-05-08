@@ -1,17 +1,21 @@
 import { create } from "zustand";
+import { TEAMS } from "./teams";
 
 export const TOTAL_SHOTS = 5;
 
+const DEFAULT_TEAM = TEAMS[0]; // Brazil
+const DEFAULT_OPPONENT = TEAMS[1]; // Argentina
+
 export const useGameStore = create((set, get) => ({
   playerName: "",
-  team: null,
-  opponent: null,
+  team: DEFAULT_TEAM,
+  opponent: DEFAULT_OPPONENT,
   currentShot: 0,
   score: 0,
   streak: 0,
   bestStreak: 0,
   results: [], // 'GOAL' | 'SAVE' | 'MISS'
-  phase: "idle", // idle | aiming | powering | shooting | result | done
+  phase: "intro", // intro | aiming | powering | shooting | result | done
   aim: { x: 0, y: 0 }, // normalized aim coord on goal plane, x in [-1,1], y in [0,1]
   power: 0,
   lastOutcome: null, // { outcome, keeperDir, aim, power }
@@ -72,9 +76,15 @@ export const useGameStore = create((set, get) => ({
       streak: 0,
       bestStreak: 0,
       results: [],
-      phase: "idle",
+      phase: "intro",
       aim: { x: 0, y: 0.4 },
       power: 0,
       lastOutcome: null,
     }),
 }));
+
+// Expose for E2E automation only when running in the browser. Lets Playwright
+// drive scenarios that don't go through the R3F raycast surface.
+if (typeof window !== "undefined") {
+  window.__store = useGameStore;
+}

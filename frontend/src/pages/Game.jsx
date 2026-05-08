@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState, Suspense } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState, Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Stadium } from "../components/game/Stadium";
 import { Goal, GOAL } from "../components/game/Goal";
@@ -13,6 +12,8 @@ import { AimHint } from "../components/game/AimHint";
 import { HUD } from "../components/game/HUD";
 import { PowerMeter } from "../components/game/PowerMeter";
 import { ResultOverlay } from "../components/game/ResultOverlay";
+import { StartPopup } from "../components/game/StartPopup";
+import { FullTimePopup } from "../components/game/FullTimePopup";
 import { useGameStore, TOTAL_SHOTS } from "../lib/gameStore";
 import {
   playKick,
@@ -27,7 +28,6 @@ import {
 } from "../lib/sounds";
 
 export default function Game() {
-  const nav = useNavigate();
   const {
     team,
     opponent,
@@ -37,8 +37,6 @@ export default function Game() {
     recordResult,
     nextShot,
     startGame,
-    currentShot,
-    lastOutcome,
     muted,
   } = useGameStore();
 
@@ -50,17 +48,10 @@ export default function Game() {
   const [shotPower, setShotPower] = useState(0.5);
   const [flash, setFlash] = useState(false);
 
+  // Apply mute setting + ensure crowd ambience starts on mount.
   useEffect(() => {
-    if (!team) {
-      nav("/team");
-      return;
-    }
     setMuted(muted);
     startCrowd();
-    setTimeout(() => {
-      playWhistle();
-      startGame();
-    }, 400);
     return () => stopCrowd();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -69,16 +60,20 @@ export default function Game() {
     setMuted(muted);
   }, [muted]);
 
-  // Go to results when done
-  useEffect(() => {
-    if (phase === "done") {
-      setTimeout(() => nav("/results"), 1200);
+  const handlePlay = () => {
+    // Auto-assign default name if user hasn't set one yet.
+    if (!useGameStore.getState().playerName) {
+      useGameStore.getState().setPlayerName("You");
     }
-  }, [phase, nav]);
+    playWhistle();
+    startGame();
+  };
 
-  // Power oscillation is now owned by PowerMeter component itself (local state
-  // + requestAnimationFrame) so the heavy 3D Canvas isn't re-rendered every
-  // tick. PowerMeter calls onLock(power) when the user clicks.
+  const handleReplay = () => {
+    // Don't go through the StartPopup again — jump straight into the next match.
+    playWhistle();
+    startGame();
+  };
 
   const handleAimClick = (normX, normY) => {
     if (phase !== "aiming") return;
@@ -90,13 +85,11 @@ export default function Game() {
     if (phase !== "powering") return;
     const lockedAim = useGameStore.getState().aim;
     setShotPower(lockedPower);
-    // Convert normalized aim to 3D target within goal plane with accuracy noise
-    const spread = (1 - lockedPower) * 0.2 + 0.05; // low power = more spread? invert for realism: high power = slight spread
+    const spread = (1 - lockedPower) * 0.2 + 0.05;
     const jitterX = (Math.random() - 0.5) * spread * (0.3 + lockedPower * 0.6) * 2;
     const jitterY = (Math.random() - 0.5) * spread * (0.2 + lockedPower * 0.4);
     const halfW = GOAL.width / 2;
     const goalH = GOAL.height;
-    // Allow some shots to go wide/over if aim+jitter exceeds bounds
     const worldX = lockedAim.x * (halfW + 1.2) + jitterX * 3;
     const worldY = lockedAim.y * (goalH + 0.8) + jitterY * 3;
     const target = { x: worldX, y: Math.max(0.25, worldY), z: GOAL.z - 1 };
@@ -104,7 +97,7 @@ export default function Game() {
 
     // Keeper AI
     const thirds = lockedAim.x < -0.33 ? "LEFT" : lockedAim.x > 0.33 ? "RIGHT" : "CENTER";
-    const difficulty = 0.55; // chance to dive correct direction
+    const difficulty = 0.55;
     let guess;
     if (Math.random() < difficulty) {
       guess = thirds;
@@ -113,11 +106,9 @@ export default function Game() {
       guess = choices[Math.floor(Math.random() * choices.length)];
     }
     setKeeperDir(guess);
-    setShooting(true); // start kick animation immediately
+    setShooting(true);
     setPhase("shooting");
     playKick();
-    // Delay ball release + keeper dive to match the foot-strike frame of the
-    // Mixamo "Soccer Penalty Kick" clip (~0.8s into the 1.5s clip)
     setTimeout(() => {
       setDiving(true);
       setBallFlying(true);
@@ -126,7 +117,6 @@ export default function Game() {
 
   const onBallArrive = () => {
     if (phase !== "shooting") return;
-    // Determine outcome
     const lockedAim = useGameStore.getState().aim;
     const thirds = lockedAim.x < -0.33 ? "LEFT" : lockedAim.x > 0.33 ? "RIGHT" : "CENTER";
     const halfW = GOAL.width / 2;
@@ -168,8 +158,14 @@ export default function Game() {
     }, 1800);
   };
 
+  const lastOutcome = useGameStore((s) => s.lastOutcome);
+
   return (
-    <div className="relative w-screen h-screen overflow-hidden" data-testid="game-screen" style={{ background: "#7CC0F0" }}>
+    <div
+      className="relative w-screen h-screen overflow-hidden"
+      data-testid="game-screen"
+      style={{ background: "#7CC0F0" }}
+    >
       <Canvas
         shadows
         camera={{ fov: 50 }}
@@ -197,7 +193,6 @@ export default function Game() {
           shadow-camera-near={1}
           shadow-camera-far={140}
         />
-        {/* Subtle bounce/fill from opposite side */}
         <directionalLight
           position={[-20, 25, 10]}
           intensity={0.35}
@@ -220,20 +215,23 @@ export default function Game() {
           visible={false}
         />
         <Suspense fallback={null}>
-          <MixamoKicker
-            shooting={shooting}
-            timeScale={1.0}
-          />
+          <MixamoKicker shooting={shooting} timeScale={1.0} />
         </Suspense>
         <Ball shooting={ballFlying} target={shotTarget} onArrive={onBallArrive} power={shotPower} />
       </Canvas>
 
-      {/* Overlays */}
-      <HUD />
+      {/* In-game HUD only while playing */}
+      {phase !== "intro" && phase !== "done" && <HUD />}
       {phase === "aiming" && <AimHint />}
       {phase === "powering" && <PowerMeter onLock={lockPower} />}
       {phase === "result" && lastOutcome && <ResultOverlay outcome={lastOutcome.outcome} />}
       {flash && <div className="absolute inset-0 pointer-events-none flash-white z-40" />}
+
+      {/* Pre-game popup (logo + how to play + Play CTA) */}
+      {phase === "intro" && <StartPopup onPlay={handlePlay} />}
+
+      {/* Post-game popup (Full Time + score + analytics + Play Again) */}
+      {phase === "done" && <FullTimePopup onPlayAgain={handleReplay} />}
     </div>
   );
 }

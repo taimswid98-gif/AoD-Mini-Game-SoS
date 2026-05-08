@@ -28,21 +28,15 @@
 - Save results to leaderboard + aggregate career stats
 
 ## Implemented
-- 2026-02-08: Main Menu (hero + bento + nav)
-- 2026-02-08: Team Select (12 national teams w/ flags, opponent picker, name input)
-- 2026-02-08: 3D Stadium scene with morning sky dome, sun, clouds, light upper bowl ring, distant skyline, 4 colored crowd stands (Mexican-wave bob), animated LED ad-boards behind goal
-- 2026-02-08: Goal + net, animated keeper dive, ball trajectory with arc & spin
-- 2026-02-08: Mixamo FBX kicker with bone-based vertex colored kit
-- 2026-02-08: Aim overlay (goal frame + 3x3 grid + crosshair reticle)
-- 2026-02-08: Oscillating Power Meter (click/space to lock; lag-free via local rAF)
-- 2026-02-08: Outcome resolution: GOAL / SAVE / MISS with cinematic overlays + flash + crowd swell
-- 2026-02-08: Results page (final score, accuracy, streak, shot chips, save-to-leaderboard)
-- 2026-02-08: Leaderboard page (top 20 table)
-- 2026-02-08: Stats page (per-player career stats with search)
-- 2026-02-08: Settings page (sound toggle)
-- 2026-02-08: Switched stadium from night-dark to sunny morning theme — Canvas background sky-blue, hemisphere + warm directional sun light, light concrete bowl, brighter crowd colors
-- 2026-02-08: Replaced procedural Web Audio cues with royalty-free Mixkit SFX files (kick.mp3, whistle.mp3, cheer.mp3, save.mp3, miss.mp3, crowd_ambience.mp3) loaded from /public/sounds/
-- 2026-02-08: Backend pytest suite at /app/backend/tests/test_penalty_api.py — 10/10 passing covering POST/GET leaderboard, stats aggregation, sort order
+- 2026-02-08: Single-screen popup-based flow — replaced MainMenu + TeamSelect + Results pages with two overlay popups on the live 3D game scene:
+  - **StartPopup** (`phase === "intro"`): Summer of Soccer logo, "Five Shots. One Glory." headline, three how-to-play step cards (Aim / Power / Score), and a single big PLAY button. Auto-assigns Brazil vs Argentina + "You" as default player so the user can just click Play.
+  - **FullTimePopup** (`phase === "done"`): "FULL TIME" headline + Victory/Defeat verdict, score, shot chips, 4 analytics cards (Accuracy / Best Streak / Saved / Wide-or-Off), and a Play Again CTA. Auto-POSTs to `/api/leaderboard` on mount.
+- 2026-02-08: Routing simplified — `/` now mounts the Game directly (popups handle entry/exit). `/leaderboard` still accessible via URL. All other legacy routes redirect to `/`.
+- 2026-02-08: `pop-in` keyframe animation added for popup entrance polish.
+- 2026-02-08: Exposed `window.__store` (zustand) for E2E automation.
+- 2026-02-08: Sunny morning stadium with daylight sky, sun, hemisphere fill, light upper-bowl ring, distant skyline, colored crowd, animated LED ad-boards, Mexican wave bob.
+- 2026-02-08: Royalty-free Mixkit SFX served from `/public/sounds/*.mp3` (kick/whistle/cheer/save/miss/crowd ambience), HTML5 Audio with cloned-node overlap.
+- 2026-02-08: Backend pytest suite at `/app/backend/tests/test_penalty_api.py` — 10/10 passing covering POST/GET leaderboard + stats aggregation.
 
 ## Prioritized Backlog
 - P1: Slow-mo replay cam of last shot
