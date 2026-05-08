@@ -169,46 +169,39 @@ export default function Game() {
   };
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-black" data-testid="game-screen">
+    <div className="relative w-screen h-screen overflow-hidden" data-testid="game-screen" style={{ background: "#7CC0F0" }}>
       <Canvas
         shadows
         camera={{ fov: 50 }}
         gl={{ antialias: true }}
         dpr={[1, 1.8]}
       >
-        <color attach="background" args={["#02040a"]} />
-        <fog attach="fog" args={["#02040a", 25, 80]} />
-        <ambientLight intensity={0.35} />
+        {/* Morning sky background + soft warm haze */}
+        <color attach="background" args={["#7CC0F0"]} />
+        <fog attach="fog" args={["#CFE7F6", 60, 160]} />
+        {/* Sky-tinted ambient + warm hemisphere for daylight diffuse */}
+        <ambientLight intensity={0.55} color={"#FFF7E6"} />
+        <hemisphereLight args={["#cfe7f6", "#3a8a52", 0.85]} />
+        {/* Sun — high warm key light casting shadows */}
         <directionalLight
-          position={[10, 20, 10]}
-          intensity={1.4}
-          color={"#ffffff"}
+          position={[28, 48, -55]}
+          intensity={1.6}
+          color={"#FFF1C0"}
           castShadow
-          shadow-mapSize-width={1024}
-          shadow-mapSize-height={1024}
+          shadow-mapSize-width={2048}
+          shadow-mapSize-height={2048}
+          shadow-camera-left={-30}
+          shadow-camera-right={30}
+          shadow-camera-top={30}
+          shadow-camera-bottom={-30}
+          shadow-camera-near={1}
+          shadow-camera-far={140}
         />
-        <spotLight
-          position={[0, 18, -10]}
-          angle={0.6}
-          penumbra={0.5}
-          intensity={2.2}
-          color={"#ffffff"}
-          castShadow
-          target-position={[0, 0, GOAL.z]}
-        />
-        <spotLight
-          position={[-12, 15, 5]}
-          angle={0.5}
-          penumbra={0.6}
-          intensity={0.7}
-          color={"#00FF87"}
-        />
-        <spotLight
-          position={[12, 15, 5]}
-          angle={0.5}
-          penumbra={0.6}
-          intensity={0.7}
-          color={"#FF0B46"}
+        {/* Subtle bounce/fill from opposite side */}
+        <directionalLight
+          position={[-20, 25, 10]}
+          intensity={0.35}
+          color={"#bcd9ff"}
         />
 
         <Stadium />

@@ -57,7 +57,7 @@ export function Stadium() {
   );
 }
 
-// Gradient night sky with stars
+// Bright morning sky with soft clouds — replaces the night dome.
 function SkyDome() {
   const tex = useMemo(() => {
     const c = document.createElement("canvas");
@@ -65,11 +65,11 @@ function SkyDome() {
     c.height = 512;
     const ctx = c.getContext("2d");
     const g = ctx.createLinearGradient(0, 0, 0, c.height);
-    g.addColorStop(0.0, "#000208"); // zenith
-    g.addColorStop(0.4, "#040c1e");
-    g.addColorStop(0.7, "#0c1b3a");
-    g.addColorStop(0.9, "#1a2c54"); // horizon glow
-    g.addColorStop(1.0, "#243f73");
+    g.addColorStop(0.0, "#5BA8E8"); // zenith — clear blue
+    g.addColorStop(0.45, "#7CC0F0");
+    g.addColorStop(0.75, "#B8DDF4");
+    g.addColorStop(0.92, "#E6F1F9"); // hazy horizon
+    g.addColorStop(1.0, "#FBE7C9"); // warm sun glow
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, c.width, c.height);
     const t = new THREE.CanvasTexture(c);
@@ -79,19 +79,20 @@ function SkyDome() {
     return t;
   }, []);
 
-  // Stars sprinkled across upper hemisphere
-  const stars = useMemo(() => {
+  // Cloud sprites scattered across the upper hemisphere
+  const clouds = useMemo(() => {
     const arr = [];
-    for (let i = 0; i < 220; i++) {
-      const phi = Math.acos(1 - Math.random() * 0.95); // upper hemisphere bias
+    for (let i = 0; i < 18; i++) {
+      const phi = 0.4 + Math.random() * 0.6; // mostly upper portion
       const theta = Math.random() * Math.PI * 2;
-      const r = 88;
+      const r = 80;
       arr.push({
         x: r * Math.sin(phi) * Math.cos(theta),
-        y: r * Math.cos(phi),
+        y: 30 + Math.random() * 25,
         z: r * Math.sin(phi) * Math.sin(theta),
-        size: 0.15 + Math.random() * 0.35,
-        bright: 0.4 + Math.random() * 0.6,
+        sx: 8 + Math.random() * 14,
+        sy: 2.5 + Math.random() * 2.5,
+        opacity: 0.55 + Math.random() * 0.3,
       });
     }
     return arr;
@@ -103,23 +104,31 @@ function SkyDome() {
         <sphereGeometry args={[90, 48, 32]} />
         <meshBasicMaterial map={tex} side={THREE.BackSide} />
       </mesh>
-      {stars.map((s, i) => (
-        <mesh key={i} position={[s.x, s.y, s.z]}>
-          <sphereGeometry args={[s.size, 6, 6]} />
-          <meshBasicMaterial color={"#FFFFFF"} transparent opacity={s.bright} />
+      {/* Sun */}
+      <mesh position={[28, 48, -55]}>
+        <sphereGeometry args={[3.5, 24, 24]} />
+        <meshBasicMaterial color={"#FFF6CC"} />
+      </mesh>
+      <pointLight position={[28, 48, -55]} color={"#FFF1C0"} intensity={0.6} distance={140} />
+      {/* Clouds */}
+      {clouds.map((c, i) => (
+        <mesh key={i} position={[c.x, c.y, c.z]} rotation={[0, 0, 0]}>
+          <sphereGeometry args={[1, 12, 8]} />
+          <meshBasicMaterial color={"#FFFFFF"} transparent opacity={c.opacity} />
+          <group scale={[c.sx, c.sy, c.sx]} />
         </mesh>
       ))}
-      {/* Subtle moon */}
-      <mesh position={[35, 55, -60]}>
-        <sphereGeometry args={[3, 24, 24]} />
-        <meshBasicMaterial color={"#E8E5D8"} />
-      </mesh>
-      <pointLight position={[35, 55, -60]} color={"#bbcfff"} intensity={0.3} distance={120} />
+      {clouds.map((c, i) => (
+        <mesh key={"cloud-disc-" + i} position={[c.x, c.y, c.z]}>
+          <sphereGeometry args={[c.sx * 0.5, 16, 10]} />
+          <meshBasicMaterial color={"#FFFFFF"} transparent opacity={c.opacity * 0.6} />
+        </mesh>
+      ))}
     </group>
   );
 }
 
-// Four floodlight towers at the corners of the pitch
+// Removed at daytime — kept towers as architecture, lights off.
 function FloodlightTowers() {
   const towers = [
     [-38, 0, -35],
@@ -131,66 +140,78 @@ function FloodlightTowers() {
     <group>
       {towers.map((p, i) => (
         <group key={i} position={p}>
-          {/* Mast */}
           <mesh position={[0, 11, 0]}>
             <cylinderGeometry args={[0.25, 0.4, 22, 8]} />
-            <meshStandardMaterial color="#1a2030" roughness={0.7} />
+            <meshStandardMaterial color="#9aa3b1" roughness={0.7} />
           </mesh>
-          {/* Light bank */}
           <mesh position={[0, 22, 0]}>
             <boxGeometry args={[3, 1.2, 0.6]} />
-            <meshStandardMaterial color="#0a0e16" />
+            <meshStandardMaterial color="#3a4150" />
           </mesh>
-          {/* Glowing bulbs */}
           {[-1, -0.4, 0.2, 0.8].map((fx, j) => (
             <mesh key={j} position={[fx, 22, 0.31]}>
               <boxGeometry args={[0.5, 0.9, 0.05]} />
-              <meshStandardMaterial
-                color="#FFFFFF"
-                emissive="#FFFFFF"
-                emissiveIntensity={2.5}
-              />
+              <meshStandardMaterial color="#FFFFFF" roughness={0.2} metalness={0.3} />
             </mesh>
           ))}
-          {/* Cone of light */}
-          <pointLight position={[0, 21, 0]} color={"#FFFAEC"} intensity={1.2} distance={60} />
         </group>
       ))}
     </group>
   );
 }
 
-// Upper bowl crown ring above the stands — taller back of stadium
+// Upper bowl crown ring — light concrete in daytime. Thin ring so the morning
+// sky stays visible behind the back stand.
 function UpperBowl() {
   return (
     <group>
       {[
-        { p: [0, 14, -32], s: [80, 8, 1] },
-        { p: [0, 14, 32], s: [80, 8, 1] },
-        { p: [-39, 14, 0], s: [1, 8, 64] },
-        { p: [39, 14, 0], s: [1, 8, 64] },
+        { p: [0, 11.5, -32], s: [80, 2.4, 0.6] },
+        { p: [0, 11.5, 32], s: [80, 2.4, 0.6] },
+        { p: [-39, 11.5, 0], s: [0.6, 2.4, 64] },
+        { p: [39, 11.5, 0], s: [0.6, 2.4, 64] },
       ].map((b, i) => (
         <mesh key={i} position={b.p}>
           <boxGeometry args={b.s} />
-          <meshStandardMaterial color="#0a0e16" roughness={0.95} />
+          <meshStandardMaterial color="#dde2ea" roughness={0.85} />
+        </mesh>
+      ))}
+      {/* Slim corporate-box strip (windows) under the ring */}
+      {[
+        { p: [0, 10, -31.7], s: [78, 1.4, 0.1] },
+        { p: [0, 10, 31.7], s: [78, 1.4, 0.1] },
+        { p: [-38.7, 10, 0], s: [0.1, 1.4, 62] },
+        { p: [38.7, 10, 0], s: [0.1, 1.4, 62] },
+      ].map((b, i) => (
+        <mesh key={"win" + i} position={b.p}>
+          <boxGeometry args={b.s} />
+          <meshStandardMaterial
+            color="#5e7689"
+            metalness={0.6}
+            roughness={0.25}
+            emissive="#cfe7f6"
+            emissiveIntensity={0.15}
+          />
         </mesh>
       ))}
     </group>
   );
 }
 
-// Distant city skyline behind the stadium — small lit windows
+// Daytime city skyline — small/medium buildings far away so they read as
+// distant skyline, not a wall. Buildings sit just behind/above the bowl ring.
 function CitySkyline() {
   const buildings = useMemo(() => {
     const arr = [];
-    for (let i = 0; i < 22; i++) {
-      const angle = -Math.PI / 2 + (i / 22) * Math.PI - Math.PI / 4;
-      const r = 70 + Math.random() * 8;
+    for (let i = 0; i < 36; i++) {
+      const angle = -Math.PI / 2 + (i / 36) * Math.PI - Math.PI / 4;
+      const r = 95 + Math.random() * 12;
       arr.push({
         x: Math.cos(angle) * r,
         z: Math.sin(angle) * r,
-        h: 4 + Math.random() * 14,
-        w: 3 + Math.random() * 4,
+        h: 4 + Math.random() * 12,
+        w: 2.6 + Math.random() * 3.2,
+        tone: Math.random() > 0.5 ? "#aab2bf" : "#9099a6",
       });
     }
     return arr;
@@ -198,13 +219,13 @@ function CitySkyline() {
   return (
     <group>
       {buildings.map((b, i) => (
-        <group key={i} position={[b.x, b.h / 2 + 18, b.z]}>
+        <group key={i} position={[b.x, b.h / 2 + 14, b.z]}>
           <mesh>
             <boxGeometry args={[b.w, b.h, b.w]} />
-            <meshStandardMaterial color="#050a14" />
+            <meshStandardMaterial color={b.tone} roughness={0.8} />
           </mesh>
-          {/* Window pixels */}
-          {Array.from({ length: 18 }).map((_, j) => (
+          {/* Window grid */}
+          {Array.from({ length: 10 }).map((_, j) => (
             <mesh
               key={j}
               position={[
@@ -213,10 +234,27 @@ function CitySkyline() {
                 b.w / 2 + 0.01,
               ]}
             >
-              <boxGeometry args={[0.18, 0.18, 0.02]} />
-              <meshBasicMaterial color={Math.random() > 0.5 ? "#FFD58A" : "#88CFFF"} />
+              <boxGeometry args={[0.16, 0.16, 0.02]} />
+              <meshBasicMaterial color={"#5B6573"} />
             </mesh>
           ))}
+        </group>
+      ))}
+      {/* A couple of taller landmark buildings to anchor the skyline */}
+      {[
+        [-32, 0, -88],
+        [24, 0, -92],
+        [-12, 0, -96],
+      ].map((p, i) => (
+        <group key={"land" + i} position={[p[0], 22, p[2]]}>
+          <mesh>
+            <boxGeometry args={[4.5, 28, 4.5]} />
+            <meshStandardMaterial color={"#b6bdc8"} roughness={0.7} />
+          </mesh>
+          <mesh position={[0, 15, 0]}>
+            <coneGeometry args={[1.0, 4, 6]} />
+            <meshStandardMaterial color={"#7d8693"} />
+          </mesh>
         </group>
       ))}
     </group>
@@ -374,7 +412,7 @@ function Stand({ position, width, depth, angle }) {
       {/* Concrete base */}
       <mesh position={[0, 1, 0]}>
         <boxGeometry args={[width + 6, 2, depth]} />
-        <meshStandardMaterial color="#1a2030" roughness={0.9} />
+        <meshStandardMaterial color="#a8b0bd" roughness={0.9} />
       </mesh>
 
       {/* Tiered seating with crowd */}
@@ -383,13 +421,13 @@ function Stand({ position, width, depth, angle }) {
       {/* Roof / canopy */}
       <mesh position={[0, 9, 1.5]}>
         <boxGeometry args={[width + 8, 0.4, depth + 4]} />
-        <meshStandardMaterial color="#0a0e16" emissive="#000000" />
+        <meshStandardMaterial color="#dde2ea" roughness={0.6} />
       </mesh>
       {/* Roof support beams */}
       {[-0.8, -0.4, 0, 0.4, 0.8].map((f, i) => (
         <mesh key={i} position={[f * (width / 2), 5.5, 1]}>
           <boxGeometry args={[0.2, 7.5, 0.2]} />
-          <meshStandardMaterial color="#2a3140" />
+          <meshStandardMaterial color="#7c8696" />
         </mesh>
       ))}
     </group>
@@ -406,9 +444,9 @@ function Crowd({ width, tiers, startY }) {
       "#FF0B46", // away red
       "#FFFFFF", // white
       "#00FF87", // volt
-      "#0a1020", // dark (empty seats)
-      "#0a1020",
-      "#1a1f2b",
+      "#7c8696", // empty grey seat
+      "#a3aab6",
+      "#5a6372",
     ];
     const TIER_HEIGHT = 1.4;
     const PIXEL_W = 0.22;
@@ -456,7 +494,7 @@ function Crowd({ width, tiers, startY }) {
           <meshStandardMaterial
             color={p.color}
             emissive={p.color}
-            emissiveIntensity={p.color === "#0a1020" || p.color === "#1a1f2b" ? 0 : 0.25}
+            emissiveIntensity={0}
             roughness={0.85}
           />
         </mesh>
