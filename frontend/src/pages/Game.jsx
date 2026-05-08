@@ -139,11 +139,12 @@ export default function Game() {
     setShooting(true); // start kick animation immediately
     setPhase("shooting");
     playKick();
-    // Delay ball release + keeper dive so the kicker visibly winds up first
+    // Delay ball release + keeper dive to match the foot-strike frame of the
+    // Mixamo "Soccer Penalty Kick" clip (~0.8s into the 1.5s clip)
     setTimeout(() => {
       setDiving(true);
       setBallFlying(true);
-    }, 550);
+    }, 800);
   };
 
   const onBallArrive = () => {
@@ -251,7 +252,6 @@ export default function Game() {
         <Suspense fallback={null}>
           <MixamoKicker
             shooting={shooting}
-            jerseyColor={team?.jersey || "#009C3B"}
             timeScale={1.0}
           />
         </Suspense>
