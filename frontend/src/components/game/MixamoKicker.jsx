@@ -3,14 +3,32 @@ import { useFBX } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
-// Loads the Mixamo "Soccer Penalty Kick" rigged FBX. Uses a flat kit color
-// because the Mixamo body UV layout does not match the Meshy-generated PBR
-// textures (they were baked for a different mesh). Manual mixer for animation.
+// Map a bone name to a kit color so we can paint each body region
+// (face, hair, jersey, shorts, socks, boots) using per-vertex colors
+// driven by the vertex's strongest bone influence.
+function colorForBone(boneName, palette) {
+  const n = (boneName || "").toLowerCase();
+  if (n.includes("headtop") || n.includes("hair")) return palette.hair;
+  if (n.includes("head") || n.includes("neck") || n.includes("eye"))
+    return palette.skin;
+  if (n.includes("hand") || n.includes("forearm")) return palette.skin;
+  if (n.includes("toe") || n.includes("foot")) return palette.boots;
+  if (n.includes("leg") && !n.includes("upleg")) return palette.socks;
+  if (n.includes("upleg") || n.includes("hip")) return palette.shorts;
+  // Anything else (spine / shoulder / arm / chest) → jersey
+  return palette.jersey;
+}
+
+// Loads the Mixamo "Soccer Penalty Kick" rigged FBX and paints proper kit
+// regions onto its single body mesh using bone-weighted vertex colors.
 export function MixamoKicker({
   shooting,
-  jerseyColor = "#1A3FA0", // PSG-ish blue inspired by the Meshy kit
+  jerseyColor = "#1A3FA0",
   shortsColor = "#FFFFFF",
+  socksColor = "#1A3FA0",
   skinColor = "#D9A77B",
+  hairColor = "#1A1208",
+  bootsColor = "#0A0A0A",
   scale = 0.018,
   position = [0, 0, 1.6],
   facing = Math.PI,
@@ -18,31 +36,63 @@ export function MixamoKicker({
 }) {
   const fbx = useFBX("/models/kicker.fbx?v=2");
 
+  const palette = useMemo(
+    () => ({
+      jersey: new THREE.Color(jerseyColor),
+      shorts: new THREE.Color(shortsColor),
+      socks: new THREE.Color(socksColor),
+      skin: new THREE.Color(skinColor),
+      hair: new THREE.Color(hairColor),
+      boots: new THREE.Color(bootsColor),
+    }),
+    [jerseyColor, shortsColor, socksColor, skinColor, hairColor, bootsColor]
+  );
+
   const { mixer, action } = useMemo(() => {
     const box = new THREE.Box3().setFromObject(fbx);
     fbx.position.y = -box.min.y;
 
-    // Mixamo's Y-Bot has separate meshes for body parts. We tint by mesh name
-    // when possible; otherwise we apply the jersey color.
     fbx.traverse((child) => {
       if (child.isMesh || child.isSkinnedMesh) {
         child.castShadow = true;
         child.receiveShadow = true;
         child.frustumCulled = false;
-        const name = (child.name || "").toLowerCase();
-        let color = jerseyColor;
-        let roughness = 0.7;
-        let metalness = 0.05;
-        if (name.includes("alpha_surface") || name.includes("alpha_joints")) {
-          // Mixamo Y-Bot body / skin
-          color = jerseyColor;
+
+        const geo = child.geometry;
+        const skeleton = child.skeleton;
+        const posAttr = geo.attributes.position;
+        const skinIndex = geo.attributes.skinIndex;
+        const skinWeight = geo.attributes.skinWeight;
+
+        if (posAttr && skinIndex && skinWeight && skeleton) {
+          const count = posAttr.count;
+          const colors = new Float32Array(count * 3);
+
+          // Bind matrix inverses for converting bind pose
+          for (let i = 0; i < count; i++) {
+            // Find dominant bone for this vertex
+            let maxW = -1;
+            let dominantBoneIdx = 0;
+            for (let j = 0; j < 4; j++) {
+              const w = skinWeight.getComponent(i, j);
+              if (w > maxW) {
+                maxW = w;
+                dominantBoneIdx = skinIndex.getComponent(i, j);
+              }
+            }
+            const bone = skeleton.bones[dominantBoneIdx];
+            const c = colorForBone(bone?.name || "", palette);
+            colors[i * 3] = c.r;
+            colors[i * 3 + 1] = c.g;
+            colors[i * 3 + 2] = c.b;
+          }
+          geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
         }
-        // Heuristic for shorts (lower body) — Mixamo Y-Bot only has "alpha_surface"
-        // for the whole body, so we keep one color. Designers can split later.
+
         child.material = new THREE.MeshStandardMaterial({
-          color: new THREE.Color(color),
-          roughness,
-          metalness,
+          vertexColors: true,
+          roughness: 0.7,
+          metalness: 0.05,
         });
       }
     });
@@ -60,8 +110,7 @@ export function MixamoKicker({
     }
     m.update(0);
     return { mixer: m, action: act };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fbx, jerseyColor, shortsColor, skinColor]);
+  }, [fbx, palette]);
 
   useFrame((_, delta) => {
     if (mixer) mixer.update(delta);
