@@ -29,8 +29,8 @@ export function MixamoKicker({
   skinColor = "#D9A77B",
   hairColor = "#1A1208",
   bootsColor = "#0A0A0A",
-  scale = 0.018,
-  position = [0, 0, 0.85],
+  scale = 0.013,
+  position = [0, 0, 0.7],
   facing = Math.PI,
   timeScale = 1.0,
 }) {
@@ -49,6 +49,9 @@ export function MixamoKicker({
   );
 
   const { mixer, action } = useMemo(() => {
+    // Reset the FBX root before measuring so repeat runs (hot reload, etc.)
+    // always get the same bbox and don't compound the foot offset.
+    fbx.position.set(0, 0, 0);
     const box = new THREE.Box3().setFromObject(fbx);
     fbx.position.y = -box.min.y;
 

@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { useThree } from "@react-three/fiber";
 
-// Behind-the-shooter cinematic cam looking at the goal.
-// Phase shifts subtly during powering / shooting for tension.
+// Behind-the-shooter cinematic cam. Pulled back and tilted down so the
+// kicker's full body (head → boots) is in frame along with the goal.
 export function CameraRig({ phase }) {
   const { camera } = useThree();
 
@@ -10,18 +10,16 @@ export function CameraRig({ phase }) {
     let pos;
     let look;
     if (phase === "shooting") {
-      // Pull back slightly for impact moment
-      pos = [1.4, 3.1, 6.0];
-      look = [0, 2.0, -18];
+      pos = [1.6, 1.9, 5.6];
+      look = [0, 1.0, -8];
     } else if (phase === "powering") {
-      // Lean in
-      pos = [1.6, 3.0, 5.4];
-      look = [0, 2.0, -18];
+      pos = [1.5, 1.85, 5.4];
+      look = [0, 1.0, -8];
     } else {
-      // Aim / idle / result — full goal in frame, kicker silhouette to right
-      pos = [1.6, 3.2, 5.8];
-      look = [0, 2.0, -18];
+      pos = [1.5, 1.9, 5.5];
+      look = [0, 1.0, -8];
     }
+    camera.fov = 55;
     camera.position.set(pos[0], pos[1], pos[2]);
     camera.lookAt(look[0], look[1], look[2]);
     camera.updateProjectionMatrix();
