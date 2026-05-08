@@ -32,11 +32,8 @@ export default function Game() {
     team,
     opponent,
     phase,
-    aim,
-    power,
     setPhase,
     setAim,
-    setPower,
     recordResult,
     nextShot,
     startGame,
@@ -52,7 +49,6 @@ export default function Game() {
   const [shotTarget, setShotTarget] = useState(null);
   const [shotPower, setShotPower] = useState(0.5);
   const [flash, setFlash] = useState(false);
-  const powerTimer = useRef(null);
 
   useEffect(() => {
     if (!team) {
@@ -80,26 +76,9 @@ export default function Game() {
     }
   }, [phase, nav]);
 
-  // Oscillate power meter
-  useEffect(() => {
-    if (phase === "powering") {
-      let up = true;
-      let v = 0;
-      powerTimer.current = setInterval(() => {
-        if (up) {
-          v += 0.05;
-          if (v >= 1) up = false;
-        } else {
-          v -= 0.05;
-          if (v <= 0) up = true;
-        }
-        setPower(Math.max(0, Math.min(1, v)));
-      }, 30);
-    }
-    return () => {
-      if (powerTimer.current) clearInterval(powerTimer.current);
-    };
-  }, [phase, setPower]);
+  // Power oscillation is now owned by PowerMeter component itself (local state
+  // + requestAnimationFrame) so the heavy 3D Canvas isn't re-rendered every
+  // tick. PowerMeter calls onLock(power) when the user clicks.
 
   const handleAimClick = (normX, normY) => {
     if (phase !== "aiming") return;
@@ -107,10 +86,8 @@ export default function Game() {
     setPhase("powering");
   };
 
-  const lockPower = () => {
+  const lockPower = (lockedPower) => {
     if (phase !== "powering") return;
-    if (powerTimer.current) clearInterval(powerTimer.current);
-    const lockedPower = useGameStore.getState().power;
     const lockedAim = useGameStore.getState().aim;
     setShotPower(lockedPower);
     // Convert normalized aim to 3D target within goal plane with accuracy noise

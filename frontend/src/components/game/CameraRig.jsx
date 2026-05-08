@@ -10,16 +10,16 @@ export function CameraRig({ phase }) {
     let pos;
     let look;
     if (phase === "shooting") {
-      pos = [-0.7, 1.6, 4.6];
-      look = [0.1, 0.9, -10];
+      pos = [-0.7, 2.4, 5.0];
+      look = [0, 1.7, -10];
     } else if (phase === "powering") {
-      pos = [-0.7, 1.55, 4.5];
-      look = [0.1, 0.9, -10];
+      pos = [-0.7, 2.3, 4.85];
+      look = [0, 1.7, -10];
     } else {
-      pos = [-0.7, 1.6, 4.5];
-      look = [0.1, 0.9, -10];
+      pos = [-0.7, 2.4, 4.95];
+      look = [0, 1.7, -10];
     }
-    camera.fov = 50;
+    camera.fov = 56;
     camera.position.set(pos[0], pos[1], pos[2]);
     camera.lookAt(look[0], look[1], look[2]);
     camera.updateProjectionMatrix();
