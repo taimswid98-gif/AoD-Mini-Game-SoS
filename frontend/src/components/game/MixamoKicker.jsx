@@ -30,7 +30,7 @@ export function MixamoKicker({
   hairColor = "#1A1208",
   bootsColor = "#0A0A0A",
   scale = 0.018,
-  position = [0, 0, 1.6],
+  position = [0, 0, 0.85],
   facing = Math.PI,
   timeScale = 1.0,
 }) {
@@ -51,6 +51,19 @@ export function MixamoKicker({
   const { mixer, action } = useMemo(() => {
     const box = new THREE.Box3().setFromObject(fbx);
     fbx.position.y = -box.min.y;
+
+    // Strip the Hips position track so the character no longer translates
+    // forward during the run-up — keeps the player planted behind the ball.
+    // Mixamo bakes "mixamorigHips.position" which moves the whole rig in
+    // world space; we only want the rotation/limb animation.
+    const clip = fbx.animations?.[0];
+    if (clip) {
+      clip.tracks = clip.tracks.filter((t) => {
+        const n = (t.name || "").toLowerCase();
+        const isRootPos = n.includes("hips") && n.endsWith(".position");
+        return !isRootPos;
+      });
+    }
 
     fbx.traverse((child) => {
       if (child.isMesh || child.isSkinnedMesh) {
@@ -98,7 +111,6 @@ export function MixamoKicker({
     });
 
     const m = new THREE.AnimationMixer(fbx);
-    const clip = fbx.animations?.[0];
     let act = null;
     if (clip) {
       act = m.clipAction(clip, fbx);
