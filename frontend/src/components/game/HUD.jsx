@@ -21,32 +21,6 @@ export function HUD() {
 
   return (
     <div className="pointer-events-none absolute inset-0 z-30 text-white">
-      {/* Top left: score bug */}
-      <div
-        className="pointer-events-auto absolute top-4 left-4 glass-panel-solid rounded-sm px-4 py-3 flex items-center gap-4"
-        data-testid="score-bug"
-      >
-        <div className="flex items-center gap-2">
-          <span className="text-2xl">{team.flag}</span>
-          <span className="font-display text-2xl uppercase tracking-tight">{team.code}</span>
-        </div>
-        <span
-          className="font-display text-4xl text-[#00FF87] tracking-tighter px-3"
-          data-testid="score-value"
-        >
-          {score}
-        </span>
-        <span className="font-display text-2xl text-white/40">·</span>
-        <span className="font-display text-2xl text-white/40" data-testid="shot-count">
-          {currentShot}/{TOTAL_SHOTS}
-        </span>
-        <span className="mx-2 w-px h-6 bg-white/10" />
-        <div className="flex items-center gap-2">
-          <span className="font-display text-2xl uppercase text-white/40">{opponent.code}</span>
-          <span className="text-2xl opacity-70">{opponent.flag}</span>
-        </div>
-      </div>
-
       {/* Top right: round indicator + controls */}
       <div className="pointer-events-auto absolute top-4 right-4 flex items-center gap-3">
         <div className="glass-panel rounded-sm px-4 py-2 flex items-center gap-2">
