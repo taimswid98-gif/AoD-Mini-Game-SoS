@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { TEAMS } from "./teams";
 
-export const TOTAL_SHOTS = 5;
+export const TOTAL_SHOTS = 10;
 
 const DEFAULT_TEAM = TEAMS[0]; // Brazil
 const DEFAULT_OPPONENT = TEAMS[1]; // Argentina

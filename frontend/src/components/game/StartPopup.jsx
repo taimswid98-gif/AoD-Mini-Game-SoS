@@ -31,7 +31,7 @@ export function StartPopup({ onPlay }) {
           className="font-display text-4xl md:text-5xl uppercase mt-4 leading-none tracking-tight"
           data-testid="start-title"
         >
-          Five Shots. <span className="text-[#00FF87]">One</span> Glory.
+          Ten Shots. <span className="text-[#00FF87]">One</span> Glory.
         </h1>
         <p className="mt-3 text-white/70 text-sm md:text-base max-w-md mx-auto">
           You're on the spot. The keeper's daring you. Pick your corner, time
@@ -56,7 +56,7 @@ export function StartPopup({ onPlay }) {
             icon={<Trophy className="w-5 h-5" strokeWidth={2.2} />}
             n="03"
             label="Score"
-            help="3 of 5 = victory."
+            help="6 of 10 = victory."
           />
         </div>
 

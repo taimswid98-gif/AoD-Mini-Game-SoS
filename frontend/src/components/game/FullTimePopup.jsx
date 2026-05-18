@@ -45,7 +45,7 @@ export function FullTimePopup({ onPlayAgain }) {
   const saves = results.filter((r) => r === "SAVE").length;
   const misses = results.filter((r) => r === "MISS").length;
   const accuracy = Math.round((goals / TOTAL_SHOTS) * 100);
-  const win = goals >= 3;
+  const win = goals >= Math.ceil(TOTAL_SHOTS / 2) + 1;
 
   return (
     <div
