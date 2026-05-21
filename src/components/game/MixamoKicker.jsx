@@ -3,6 +3,8 @@ import { useFBX } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
+const KICKER_MODEL_URL = `${process.env.PUBLIC_URL || ""}/models/kicker.fbx?v=2`;
+
 // Map a bone name to a kit color so we can paint each body region
 // (face, hair, jersey, shorts, socks, boots) using per-vertex colors
 // driven by the vertex's strongest bone influence.
@@ -34,7 +36,7 @@ export function MixamoKicker({
   facing = Math.PI,
   timeScale = 1.0,
 }) {
-  const fbx = useFBX("/models/kicker.fbx?v=2");
+  const fbx = useFBX(KICKER_MODEL_URL);
 
   const palette = useMemo(
     () => ({
@@ -166,4 +168,4 @@ export function MixamoKicker({
   );
 }
 
-useFBX.preload("/models/kicker.fbx?v=2");
+useFBX.preload(KICKER_MODEL_URL);

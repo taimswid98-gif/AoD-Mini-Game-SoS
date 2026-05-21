@@ -1,5 +1,7 @@
 import { Play, MousePointerClick, Zap, Trophy } from "lucide-react";
 
+const LOGO_URL = `${process.env.PUBLIC_URL || ""}/sos-logo.png`;
+
 // Pre-game popup overlay — shows logo, how-to-play and a single Play CTA.
 // Sits on top of the live 3D stadium so the player can already feel the
 // atmosphere before kick-off.
@@ -21,7 +23,7 @@ export function StartPopup({ onPlay }) {
       >
         {/* Logo */}
         <img
-          src="/sos-logo.png"
+          src={LOGO_URL}
           alt="Summer of Soccer"
           className="mx-auto w-44 md:w-56 drop-shadow-[0_8px_30px_rgba(0,255,135,0.35)] -mt-2"
           data-testid="sos-logo"

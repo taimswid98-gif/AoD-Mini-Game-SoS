@@ -5,13 +5,15 @@
 // All assets are royalty-free (Mixkit free-license SFX), copied locally to
 // /app/frontend/public/sounds/ so the game works offline.
 
+const publicAsset = (path) => `${process.env.PUBLIC_URL || ""}${path}`;
+
 const SOURCES = {
-  kick: "/sounds/kick.mp3",
-  whistle: "/sounds/whistle.mp3",
-  cheer: "/sounds/cheer.mp3",
-  save: "/sounds/save.mp3",
-  miss: "/sounds/miss.mp3",
-  crowd: "/sounds/crowd_ambience.mp3",
+  kick: publicAsset("/sounds/kick.mp3"),
+  whistle: publicAsset("/sounds/whistle.mp3"),
+  cheer: publicAsset("/sounds/cheer.mp3"),
+  save: publicAsset("/sounds/save.mp3"),
+  miss: publicAsset("/sounds/miss.mp3"),
+  crowd: publicAsset("/sounds/crowd_ambience.mp3"),
 };
 
 const cache = {};
