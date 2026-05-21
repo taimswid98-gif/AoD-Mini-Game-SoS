@@ -1,6 +1,6 @@
 import { useGameStore, TOTAL_SHOTS } from "../../lib/gameStore";
-import { Volume2, VolumeX, Home } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Volume2, VolumeX, X } from "lucide-react";
+import { requestCloseMiniGame } from "../../lib/hostBridge";
 
 export function HUD() {
   const { team, opponent, score, currentShot, results, toggleMute, muted, phase } = useGameStore();
@@ -51,14 +51,15 @@ export function HUD() {
         >
           {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-[#00FF87]" />}
         </button>
-        <Link
-          to="/"
+        <button
+          type="button"
+          onClick={requestCloseMiniGame}
           className="glass-panel rounded-sm p-2 hover:bg-white/10 transition"
-          data-testid="home-button"
-          aria-label="home"
+          data-testid="close-game-button"
+          aria-label="close mini game"
         >
-          <Home className="w-4 h-4" />
-        </Link>
+          <X className="w-4 h-4" />
+        </button>
       </div>
 
       {/* Phase label bottom */}

@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { RotateCcw, Trophy, Target, Crosshair, Flame } from "lucide-react";
+import { RotateCcw, Trophy, Target, Crosshair, Flame, X } from "lucide-react";
 import { useGameStore, TOTAL_SHOTS } from "../../lib/gameStore";
+import {
+  getSoccerChallengePoints,
+  notifyChallengeComplete,
+  requestCloseMiniGame,
+} from "../../lib/hostBridge";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -35,6 +40,7 @@ export function FullTimePopup({ onPlayAgain }) {
       }
     };
     submit();
+    notifyChallengeComplete(score);
     return () => {
       active = false;
     };
@@ -45,6 +51,7 @@ export function FullTimePopup({ onPlayAgain }) {
   const saves = results.filter((r) => r === "SAVE").length;
   const misses = results.filter((r) => r === "MISS").length;
   const accuracy = Math.round((goals / TOTAL_SHOTS) * 100);
+  const pointsEarned = getSoccerChallengePoints(goals);
   const win = goals >= Math.ceil(TOTAL_SHOTS / 2) + 1;
 
   return (
@@ -86,6 +93,16 @@ export function FullTimePopup({ onPlayAgain }) {
           data-testid="fulltime-verdict"
         >
           {win ? "Victory · Crowd on its feet" : "Defeat · Heads down, walk it off"}
+        </div>
+        <div
+          className="mt-5 inline-flex items-center gap-3 rounded-md border border-[#00FF87]/35 bg-[#00FF87]/10 px-4 py-3 text-[#00FF87]"
+          data-testid="ft-points-earned"
+        >
+          <Trophy className="w-5 h-5" strokeWidth={2.2} />
+          <span className="text-[10px] uppercase tracking-[0.25em] text-white/50">
+            Points Earned
+          </span>
+          <span className="font-display text-4xl leading-none">+{pointsEarned}</span>
         </div>
 
         {/* Score row */}
@@ -138,17 +155,27 @@ export function FullTimePopup({ onPlayAgain }) {
         </div>
 
         {/* CTA */}
-        <button
-          onClick={onPlayAgain}
-          data-testid="fulltime-replay-button"
-          className="mt-8 w-full bg-[#00FF87] hover:bg-white text-black font-display text-3xl uppercase tracking-tight py-4 rounded-md transition-colors flex items-center justify-center gap-3 volt-glow group"
-        >
-          <RotateCcw
-            className="w-7 h-7 transition-transform group-hover:-rotate-45"
-            strokeWidth={2.5}
-          />
-          Play Again
-        </button>
+        <div className="mt-8 grid gap-3 sm:grid-cols-[1fr_auto]">
+          <button
+            onClick={onPlayAgain}
+            data-testid="fulltime-replay-button"
+            className="w-full bg-[#00FF87] hover:bg-white text-black font-display text-3xl uppercase tracking-tight py-4 rounded-md transition-colors flex items-center justify-center gap-3 volt-glow group"
+          >
+            <RotateCcw
+              className="w-7 h-7 transition-transform group-hover:-rotate-45"
+              strokeWidth={2.5}
+            />
+            Play Again
+          </button>
+          <button
+            onClick={requestCloseMiniGame}
+            data-testid="fulltime-exit-button"
+            className="border border-white/20 bg-white/5 px-5 py-4 font-display text-2xl uppercase tracking-tight text-white transition hover:bg-white hover:text-black rounded-md flex items-center justify-center gap-2"
+          >
+            <X className="w-6 h-6" strokeWidth={2.5} />
+            Exit
+          </button>
+        </div>
       </div>
     </div>
   );

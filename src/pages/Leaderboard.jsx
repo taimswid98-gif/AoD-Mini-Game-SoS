@@ -1,14 +1,20 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-import { ArrowLeft, Trophy } from "lucide-react";
+import { ArrowLeft, Trophy, X } from "lucide-react";
+import { useGameStore, TOTAL_SHOTS } from "../lib/gameStore";
+import { getSoccerChallengePoints, requestCloseMiniGame } from "../lib/hostBridge";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 export default function Leaderboard() {
   const nav = useNavigate();
+  const score = useGameStore((state) => state.score);
+  const currentShot = useGameStore((state) => state.currentShot);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
+  const hasSessionScore = currentShot > 0;
+  const pointsEarned = getSoccerChallengePoints(score);
 
   useEffect(() => {
     const load = async () => {
@@ -26,7 +32,7 @@ export default function Leaderboard() {
 
   return (
     <div className="min-h-screen px-6 md:px-12 lg:px-20 py-10" data-testid="leaderboard-screen">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <button
           onClick={() => nav("/")}
           data-testid="back-to-menu"
@@ -34,14 +40,44 @@ export default function Leaderboard() {
         >
           <ArrowLeft className="w-4 h-4" /> Menu
         </button>
-        <div className="text-xs uppercase tracking-[0.3em] text-white/40">Top 20 · All Time</div>
+        <div className="flex items-center gap-3">
+          <div className="hidden text-xs uppercase tracking-[0.3em] text-white/40 sm:block">
+            Top 20 · All Time
+          </div>
+          <button
+            onClick={requestCloseMiniGame}
+            data-testid="leaderboard-exit-button"
+            className="flex h-10 w-10 items-center justify-center rounded-sm border border-white/20 bg-white/5 text-white/70 transition hover:bg-white hover:text-black"
+            aria-label="close mini game"
+          >
+            <X className="w-5 h-5" strokeWidth={2.4} />
+          </button>
+        </div>
       </div>
 
-      <div className="flex items-end justify-between mt-6">
+      <div className="flex flex-col gap-4 mt-6 md:flex-row md:items-end md:justify-between">
         <h1 className="font-display text-6xl md:text-8xl uppercase leading-none">
           Leader<span className="text-[#00FF87]">board</span>
         </h1>
-        <Trophy className="w-16 h-16 text-[#00FF87] hidden md:block" strokeWidth={1.5} />
+        <div className="flex items-center gap-4">
+          {hasSessionScore ? (
+            <div
+              className="rounded-md border border-[#00FF87]/35 bg-[#00FF87]/10 px-4 py-3 text-right"
+              data-testid="leaderboard-points-earned"
+            >
+              <div className="text-[10px] uppercase tracking-[0.25em] text-white/50">
+                Points Earned
+              </div>
+              <div className="font-display text-4xl leading-none text-[#00FF87]">
+                +{pointsEarned}
+              </div>
+              <div className="mt-1 text-[10px] uppercase tracking-[0.2em] text-white/40">
+                {score}/{TOTAL_SHOTS} goals
+              </div>
+            </div>
+          ) : null}
+          <Trophy className="w-16 h-16 text-[#00FF87] hidden md:block" strokeWidth={1.5} />
+        </div>
       </div>
 
       <div className="mt-10 glass-panel rounded-md overflow-hidden">
